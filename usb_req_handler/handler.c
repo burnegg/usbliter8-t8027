@@ -126,7 +126,7 @@ int custom_handle_usb_req(struct usb_device_request *request, uint8_t **io_buffe
                 buf[5] = reg[0x300 / 4];
                 buf[6] = reg[0x304 / 4];
                 buf[7] = 0x34343737U; /* "7744" end marker */
-                ep_queue(0x80, buf, len, 0);
+                ep_queue(EP0_IN, buf, len, 0);
                 return 0;
             }
 #endif

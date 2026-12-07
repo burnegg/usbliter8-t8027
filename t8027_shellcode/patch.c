@@ -19,6 +19,14 @@ uint32_t arm64_assemble_bl(uint64_t src, uint64_t dst) {
 }
 
 static
+uint32_t arm64_assemble_adr(uint8_t rd, uint64_t src, uint64_t dst) {
+    uint32_t imm = (uint32_t)(dst - src);
+    uint32_t immlo = imm & 0x3U;
+    uint32_t immhi = (imm >> 2) & 0x7FFFFU;
+    return (immlo << 29) | (0x10U << 24) | (immhi << 5) | (rd & 0x1FU);
+}
+
+static
 uint64_t tramp_func_off(void *func) {
     uint64_t shc_off = func - (void *)&tramp;
     return ROM_BASE + ROM_SIZE + shc_off + TRAMP_OFF;
@@ -59,7 +67,8 @@ void rom_patchup(void) {
      * builder hook and rewrites DFU_HANDLER_SLOT (iface+0x40) at 0x10000ed9c
      * from `adr x9, 0x10000ede8`.  Point that adr at the custom handler.
      */
-    SET32(ROM_NEW_PA + 0xED88, 0x100C73C9); // adr x9, #0x100027c00
+    SET32(ROM_NEW_PA + 0xED88,
+          arm64_assemble_adr(9, ROM_BASE + 0xED88, ROM_BASE + ROM_SIZE + HANDLER_OFF));
 
     /*
      * T8027 keep-ROM-remap equivalent inside the early page-table builder.
